@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI Lab Result Analyzer — Instant clinical biomarker interpretation, plain-language insights, and AI doctor chat without data storage."
+    />
+    <meta name="theme-color" content="#090e17" />
+    <title>MediScan AI — Real-Time Lab Result Analyzer & Health Guide</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    
+    <div class="page-shell">
+      <!-- Header -->
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="MediScan AI home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+          <span>MediScan<span class="brand-light"> AI</span></span>
+        </a>
+        <div class="header-badges">
+          <span class="privacy-badge">🔒 100% Anonymous & Secure</span>
+          <button class="header-cta" id="account-open" type="button">Account / Sign In</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- Hero Section -->
+        <section class="hero-compact" aria-labelledby="hero-title">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot"></span> Real-Time Clinical Analysis Engine
+          </div>
+          <h1 id="hero-title">Free AI Blood Test & <span>Lab Result Analyzer</span></h1>
+          <p class="hero-subtitle">
+            Upload your laboratory report or blood test to instantly extract biomarkers, visualize reference ranges, and receive comprehensive clinical explanations in plain language.
+          </p>
+        </section>
+
+        <!-- Main Hub: 2-Column Split Workspace (Upload Space on left, Dedicated Chatbot Space on right) -->
+        <div class="analyzer-hub">
+          <!-- Left Workspace: Upload & Instant Extraction Space -->
+          <section class="glass-panel upload-space" aria-label="Upload Lab Report Space">
+            <div class="space-title-row">
+              <h2 class="space-title">
+                <span>📁 Upload Lab Report</span>
+                <span class="badge">PDF & Images</span>
+              </h2>
+            </div>
+            
+            <p style="font-size: 0.88rem; color: var(--text-secondary);">
+              Drop your blood test, metabolic panel, or CBC report below for immediate biomarker parsing. Original files are never stored.
+            </p>
+
+            <div class="dropzone-box" id="dropzone">
+              <input id="report-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden />
+              <div class="dropzone-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <div class="dropzone-title">Drag & drop your lab report here</div>
+              <div class="dropzone-hint">Supports PDF, PNG, JPG (up to 10 MB)</div>
+              <button class="browse-btn" id="choose-file" type="button">Browse Computer</button>
+            </div>
+
+            <div class="quick-test-bar">
+              <span>Need a test file? Try our sample report:</span>
+              <button class="quick-test-btn" id="load-sample-btn" type="button">Load Sample Lab PDF</button>
+            </div>
+
+            <label class="consent-row">
+              <input id="report-storage-consent" type="checkbox" checked />
+              <span>I consent to extract structured biomarkers for this session. Raw report files are discarded immediately.</span>
+            </label>
+
+            <div class="upload-status-bar" id="file-status" role="status" aria-live="polite">
+              Ready to analyze report.
+            </div>
+          </section>
+
+          <!-- Right Workspace: Dedicated AI Doctor Chatbot Space -->
+          <section class="glass-panel chat-space" id="chat-section" aria-label="AI Doctor Chatbot Space">
+            <div class="chat-header-bar">
+              <div class="doctor-badge">
+                <div class="doc-avatar">Dr</div>
+                <div class="doc-info">
+                  <strong>Dr. MediScan AI</strong>
+                  <span>Online · Clinical Guide</span>
+                </div>
+              </div>
+              <button class="quick-test-btn" id="clear-chat-history" type="button" style="font-size: 0.75rem;">Clear Chat</button>
+            </div>
+
+            <!-- Chat Stream Box -->
+            <div class="chat-box" id="chat-messages" aria-live="polite">
+              <div class="message assistant-message">
+                Hello! I am your AI clinical assistant. Upload your report or ask me any question regarding lab tests, biomarkers, ranges, or health terminology.
+              </div>
+            </div>
+
+            <!-- Chat Controls & Context -->
+            <div class="chat-controls">
+              <div class="chat-meta-row">
+                <label for="chat-report" style="display:flex; align-items:center; gap:6px;">
+                  <span>Link Report:</span>
+                  <select id="chat-report" class="report-select-dropdown">
+                    <option value="">General query (no report)</option>
+                  </select>
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input id="hf-consent" type="checkbox" checked />
+                  <span>Consent to AI analysis</span>
+                </label>
+              </div>
+
+              <form class="chat-input-row" id="chat-form">
+                <input id="chat-input" type="text" maxlength="180" placeholder="Ask Dr. MediScan about your tests or symptoms..." autocomplete="off" />
+                <button class="chat-send-btn" type="submit" aria-label="Send query">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <!-- Full Results & In-Depth Clinical Explanation Section (appears after upload) -->
+        <section class="results-section" id="report-dashboard" hidden aria-labelledby="reports-title">
+          <div class="results-header-card">
+            <div class="results-header-top">
+              <h2 id="reports-title">
+                <span>📋 Comprehensive Clinical Analysis</span>
+                <span class="report-pill-badge" id="report-count">1 Report</span>
+              </h2>
+            </div>
+            <div class="results-summary-text" id="active-summary">
+              Analyzing report biomarkers...
+            </div>
+          </div>
+
+          <div id="report-list" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <!-- Site Footer -->
+      <footer class="site-footer">
+        <div>
+          <strong>MediScan AI</strong> — Inspired by modern clinical diagnostics.
+        </div>
+        <div>
+          Educational medical tool. Not intended for direct medical diagnosis or treatment.
+        </div>
+      </footer>
+    </div>
+
+    <!-- Floating Action Button for mobile / quick chat jump -->
+    <button class="chat-fab-toggle" id="fab-chat" type="button">
+      💬 Chat with AI Doctor
+    </button>
+
+    <!-- Account / Sign In Dialog -->
+    <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 id="account-title" style="font-size: 1.2rem;">Account & History</h2>
+        <button id="account-close" type="button" style="background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer;">×</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px;">
+        Sign in to automatically sync and access your previous test analyses on any device.
+      </p>
+      <p id="account-message" role="status" aria-live="polite" style="color: #38bdf8; font-size: 0.85rem;"></p>
+      
+      <div id="account-forms">
+        <form class="account-form" id="login-form">
+          <label for="login-email">Email Address</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required />
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          <button class="btn-primary" type="submit">Sign In</button>
+        </form>
+        <details style="margin-top: 14px; font-size: 0.85rem; color: var(--text-secondary);">
+          <summary style="cursor: pointer; color: #38bdf8;">Need an account? Register here</summary>
+          <form class="account-form" id="register-form">
+            <label for="register-email">Email Address</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" required />
+            <label for="register-password">Password (12+ characters)</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" required />
+            <button class="btn-primary" type="submit">Create New Account</button>
+          </form>
+        </details>
+      </div>
+
+      <div class="account-signed-in" id="account-signed-in" hidden style="margin-top: 14px;">
+        <p style="font-size: 0.9rem; margin-bottom: 12px;">Signed in as <strong id="account-email" style="color: #38bdf8;"></strong></p>
+        <button class="btn-primary" id="logout-button" type="button" style="width: 100%;">Sign Out</button>
+      </div>
+    </dialog>
+  </body>
+</html>
